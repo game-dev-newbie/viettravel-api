@@ -7,6 +7,7 @@ Dữ liệu được lưu sẵn bằng JavaScript Object/Array trong project. C�
 ## Chức năng
 
 - Lấy danh sách danh mục du lịch.
+- Lấy danh sách tỉnh/thành không trùng từ dữ liệu địa điểm.
 - Lấy danh sách địa điểm và phân trang.
 - Lọc địa điểm theo danh mục, tỉnh/thành và trạng thái nổi bật.
 - Tìm kiếm không phân biệt chữ hoa, chữ thường và dấu tiếng Việt.
@@ -72,8 +73,43 @@ Base URL trên máy chạy backend: `http://localhost:3000/api/v1/`.
 | --- | --- | --- |
 | GET | `/health` | Kiểm tra server |
 | GET | `/categories` | Lấy toàn bộ danh mục |
+| GET | `/provinces` | Lấy các tỉnh/thành khác nhau có trong dữ liệu địa điểm |
 | GET | `/places` | Lấy danh sách địa điểm rút gọn |
 | GET | `/places/:id` | Lấy chi tiết một địa điểm |
+
+### Danh sách tỉnh/thành
+
+`GET /api/v1/provinces` lấy trực tiếp trường `province` từ dữ liệu trong `places.js`, loại bỏ giá trị `null`, giá trị không phải chuỗi và chuỗi rỗng. Khoảng trắng ở đầu/cuối tên được loại bỏ trước khi lọc trùng. Danh sách giữ thứ tự xuất hiện đầu tiên trong dữ liệu địa điểm.
+
+Endpoint không cần tham số, không phân trang và không dùng file mock data riêng. `data` là mảng chuỗi để Android sử dụng trong bộ lọc tỉnh/thành. Nếu không có tỉnh/thành hợp lệ, API trả HTTP `200` với `data: []`.
+
+Ví dụ phản hồi với dữ liệu mock hiện tại:
+
+```json
+{
+  "success": true,
+  "message": "Success",
+  "data": [
+    "Quảng Ninh",
+    "Huế",
+    "Đà Nẵng",
+    "Khánh Hòa",
+    "Bình Thuận",
+    "Cao Bằng",
+    "Thành phố Hồ Chí Minh",
+    "Quảng Bình",
+    "Hải Phòng",
+    "Thanh Hóa",
+    "Quảng Ngãi",
+    "Cần Thơ",
+    "Hà Nội",
+    "Bến Tre",
+    "Hà Giang"
+  ]
+}
+```
+
+Tên tỉnh/thành được giữ theo mock data. Sau khi người dùng chọn một giá trị, truyền tên đó vào tham số `province` của `GET /places` để lọc địa điểm; ví dụ `GET /api/v1/places?province=da+nang`.
 
 ### Danh sách địa điểm
 
@@ -94,6 +130,7 @@ Ví dụ gọi API:
 
 ```http
 GET /api/v1/categories
+GET /api/v1/provinces
 GET /api/v1/places?page=1&limit=10
 GET /api/v1/places?category=beach&province=da+nang
 GET /api/v1/places?featured=true
@@ -108,6 +145,7 @@ Các ID danh mục hiện có: `nature`, `history`, `culture`, `beach`, `archite
 Phản hồi thành công có các trường `success`, `message` và `data`:
 
 - `/categories`: `data` là mảng danh mục.
+- `/provinces`: `data` là mảng tên tỉnh/thành không trùng, được lấy từ `places.js`.
 - `/places`: `data` là mảng địa điểm với 10 trường cơ bản: `id`, `name`, `shortDescription`, `thumbnailUrl`, `address`, `province`, `latitude`, `longitude`, `categoryIds`, `featured`.
 - `/places/:id`: `data` là một object chi tiết, bổ sung nội dung giới thiệu, lịch sử, thông tin tham quan, hoạt động, hình ảnh và các trường liên quan.
 

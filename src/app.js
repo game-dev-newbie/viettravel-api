@@ -3,6 +3,7 @@ import cors from "cors";
 import morgan from "morgan";
 import placeRoutes from "./routes/place.routes.js";
 import categoryRoutes from "./routes/category.routes.js";
+import provinceRoutes from "./routes/province.routes.js";
 import errorHandler from "./middlewares/error.middleware.js";
 
 const app = express();
@@ -28,6 +29,7 @@ app.get("/api/v1/health", (req, res) => {
 
 app.use("/api/v1/places", placeRoutes);
 app.use("/api/v1/categories", categoryRoutes);
+app.use("/api/v1/provinces", provinceRoutes);
 
 
 // Unknown routes
